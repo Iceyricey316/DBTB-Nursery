@@ -65,5 +65,84 @@ export const business = {
   ],
 } as const;
 
+// ---------------------------------------------------------------------------
+// Owner content. Everything below can be filled in later without touching any
+// page code: edit the values here, and put image files in public/images/.
+// Empty lists and nulls hide the related section (or show a fallback).
+// ---------------------------------------------------------------------------
+
+export type SiteImage = {
+  /** Path under public/, e.g. "/images/hero.webp" */
+  src: string;
+  /** Describe what's in the photo for screen readers (not "photo of"). */
+  alt: string;
+  /** Intrinsic size in pixels, used to reserve space and avoid layout jumps. */
+  width: number;
+  height: number;
+};
+
+/** Values the database accepts for subscribers.interests (see the subscribers check). Adding one needs a migration. */
+export type SubscribeInterest = 'newsletter' | 'inventory';
+
+export type SiteContent = {
+  hero: {
+    headline: string;
+    subline: string;
+    /** null = text-only hero with the botanical illustration. */
+    image: SiteImage | null;
+  };
+  /** Short intro under the hero (2–3 sentences). */
+  intro: string;
+  /** Three short points shown with icons under the intro. */
+  highlights: readonly { icon: 'leaf' | 'sprout' | 'tag'; text: string }[];
+  /**
+   * Plant slugs to feature on the home page, in order (4–8 works best).
+   * Empty = use plants marked "featured" in the database; none = section hidden.
+   */
+  featuredPlantSlugs: readonly string[];
+  /** Optional "Why Deepots & Conetainers?" section on Home and About. */
+  containerExplainer: { title: string; paragraphs: readonly string[] } | null;
+  /** Extra About paragraphs after the main story. */
+  aboutParagraphs: readonly string[];
+  /** Photos shown on About (owner, nursery, plants). */
+  aboutImages: readonly SiteImage[];
+  /** Parking, entrance, accessibility, payment, what to bring. Empty = "call or email us" fallback. */
+  visitNotes: readonly { title: string; text: string }[];
+  /** Merch photos, keyed by the merch item name above. */
+  merchImages: Readonly<Record<string, SiteImage>>;
+  /** Checkboxes on the subscribe form. Leave one entry to hide the choice. */
+  subscribeInterests: readonly { value: SubscribeInterest; label: string; description: string }[];
+  /** Image for link previews (Open Graph), 1200×630 recommended. null = no preview image. */
+  ogImage: SiteImage | null;
+};
+
+export const site: SiteContent = {
+  hero: {
+    headline: 'Native plants for Hayward, Fremont & Alameda County',
+    subline: 'Local ecotypes grown in Fremont. Most plants $3–$9 in Deepots and Conetainers.',
+    image: null,
+  },
+  intro:
+    'Down by the Bay is a small nursery growing plants local to Hayward and the surrounding cities. Tell us where you’re planting and we’ll help you choose what will thrive there.',
+  highlights: [
+    { icon: 'leaf', text: 'Local ecotypes of Bay Area natives' },
+    { icon: 'tag', text: 'Most plants $3–$9 in Deepots and Conetainers' },
+    { icon: 'sprout', text: 'A couple plants or a couple hundred' },
+  ],
+  featuredPlantSlugs: [],
+  containerExplainer: null,
+  aboutParagraphs: [],
+  aboutImages: [],
+  visitNotes: [],
+  merchImages: {},
+  subscribeInterests: [
+    { value: 'newsletter', label: 'Newsletter', description: 'Events, sales and nursery news' },
+    { value: 'inventory', label: 'Inventory updates', description: 'When new plants are ready' },
+  ],
+  ogImage: null,
+};
+
 export const fullAddress = `${business.address.street}, ${business.address.city}, ${business.address.region} ${business.address.postalCode}`;
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+export const appleMapsUrl = `https://maps.apple.com/?q=${encodeURIComponent(fullAddress)}`;
+export const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}&output=embed`;

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://downbythebaynursery.org/sitemap.xml

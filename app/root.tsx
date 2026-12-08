@@ -3,6 +3,9 @@ import '@fontsource-variable/lora/index.css';
 import '@fontsource-variable/raleway/index.css';
 
 import { SiteShell } from './components/SiteShell';
+import { SiteStatusProvider } from './components/SiteStatus';
+import { Container } from './components/ui';
+import { fetchSiteStatus } from './lib/site';
 import type { Route } from './+types/root';
 import './app.css';
 
@@ -24,16 +27,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+// Runs at build time only: the announcement banner and closures are built into
+// every page, then refreshed in the browser by SiteStatusProvider. A failure
+// here fails the build rather than shipping pages that silently miss a closure.
+export async function loader() {
+  return { siteStatus: await fetchSiteStatus() };
+}
+
+export default function App({ loaderData }: Route.ComponentProps) {
   return (
-    <SiteShell>
-      <Outlet />
-    </SiteShell>
+    <SiteStatusProvider initial={loaderData?.siteStatus}>
+      <SiteShell>
+        <Outlet />
+      </SiteShell>
+    </SiteStatusProvider>
   );
 }
 
 export function HydrateFallback() {
-  return <p>Loading…</p>;
+  return (
+    <SiteShell>
+      <Container className="py-12">
+        <p role="status">Loading…</p>
+      </Container>
+    </SiteShell>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -41,17 +59,19 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <SiteShell>
       <meta name="robots" content="noindex" />
-      <h1>{notFound ? 'Page not found' : 'Something went wrong'}</h1>
-      <p>
-        {notFound
-          ? 'We couldn’t find that page. It may have moved, or the plant may no longer be listed.'
-          : 'Please refresh the page. If it keeps happening, call or email us.'}
-      </p>
-      <p className="mt-6">
-        <a href="/plants" className="btn-primary">
-          Browse all plants
-        </a>
-      </p>
+      <Container className="py-12">
+        <h1 className="font-serif text-3xl font-semibold">{notFound ? 'Page not found' : 'Something went wrong'}</h1>
+        <p className="mt-3 max-w-prose">
+          {notFound
+            ? 'We couldn’t find that page. It may have moved, or the plant may no longer be listed.'
+            : 'Please refresh the page. If it keeps happening, call or email us.'}
+        </p>
+        <p className="mt-6">
+          <a href="/plants" className="btn-primary">
+            Browse all plants
+          </a>
+        </p>
+      </Container>
     </SiteShell>
   );
 }

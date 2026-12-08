@@ -138,3 +138,30 @@ export function getPickupDates(
   }
   return dates;
 }
+
+/** "2026-04-25" -> "Saturday, April 25" (a calendar date, so no time zone shift). */
+export function formatDate(date: string, style: 'long' | 'short' = 'long'): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    weekday: style,
+    month: style,
+    day: 'numeric',
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Badge text for an OpenStatus: a short label plus an optional detail line. */
+export function describeOpenStatus(status: OpenStatus): { label: string; detail: string | null; open: boolean } {
+  switch (status.kind) {
+    case 'open':
+      return { label: 'Open now', detail: `until ${status.closesAt}`, open: true };
+    case 'opens_later_today':
+      return { label: `Opens today at ${status.opensAt}`, detail: null, open: false };
+    case 'closed': {
+      const next = status.next
+        ? `Opens ${status.next.isTomorrow ? 'tomorrow' : status.next.weekday} at ${status.next.opensAt}`
+        : null;
+      if (status.reason) return { label: 'Closed today', detail: [status.reason, next].filter(Boolean).join(' · '), open: false };
+      return { label: next ?? 'Closed', detail: null, open: false };
+    }
+  }
+}

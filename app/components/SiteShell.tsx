@@ -1,11 +1,12 @@
+import { Sprout } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { business, fullAddress, mapsUrl } from '~/config/business';
 import { formatTime, weekdayName } from '~/lib/hours';
+import { AnnouncementBanner } from './AnnouncementBanner';
 
 // Layout shell: skip link, header with main nav, <main>, footer.
 // Colors come from the sage/soil/cream tokens in app.css (ratios listed there).
 
-// Catalog, Visit, About and Contact pages arrive in Phase 2.
 const NAV = [
   { to: '/plants', label: 'Plants' },
   { to: '/visit', label: 'Visit' },
@@ -22,8 +23,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       >
         Skip to main content
       </a>
+      <AnnouncementBanner />
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      {/* Pages set their own width so full-bleed sections (hero, bands) are possible. */}
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
       <SiteFooter />
@@ -35,7 +38,8 @@ function SiteHeader() {
   return (
     <header className="border-b bg-cream-deep">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <NavLink to="/" className="inline-flex min-h-11 items-center font-serif text-xl font-semibold">
+        <NavLink to="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-xl font-semibold">
+          <Sprout aria-hidden="true" className="size-6 text-sage-deep" />
           {business.name}
         </NavLink>
         <nav aria-label="Main">

@@ -382,6 +382,25 @@ describe('site rebuild trigger', () => {
     expect(await rebuildCalls()).toBe(start + 4);
   });
 
+  it('rebuilds once per statement when announcements or closures change', async () => {
+    const start = await rebuildCalls();
+    await db.query(`insert into public.announcements (message, active) values ('Closed for the Wildflower Show', true)`);
+    expect(await rebuildCalls()).toBe(start + 1);
+    await db.query(`update public.announcements set active = false`);
+    expect(await rebuildCalls()).toBe(start + 2);
+    await db.query(`insert into public.closures (closed_on, reason) values ('2030-04-25', 'Show'), ('2030-04-27', null)`);
+    expect(await rebuildCalls()).toBe(start + 3);
+    await db.query(`delete from public.closures where closed_on >= '2030-01-01'`);
+    expect(await rebuildCalls()).toBe(start + 4);
+  });
+
+  it('anon cannot call the rebuild functions', async () => {
+    for (const fn of ['request_site_rebuild', 'request_site_rebuild_on_change']) {
+      const { rows } = await db.query<{ ok: boolean }>(`select has_function_privilege('anon', 'private.${fn}()', 'execute') as ok`);
+      expect(rows[0].ok).toBe(false);
+    }
+  });
+
   it('calls the deploy hook with a 15 s timeout', async () => {
     const { rows } = await db.query<{ timeout_ms: number }>(
       'select timeout_ms from net.calls order by id desc limit 1',

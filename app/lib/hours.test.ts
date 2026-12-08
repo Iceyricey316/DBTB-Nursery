@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatTime, getOpenStatus, getPickupDates, localNow } from './hours';
+import { addDays, describeOpenStatus, formatDate, formatTime, getOpenStatus, getPickupDates, localNow } from './hours';
 
 // November 2026 is Pacific Standard Time (UTC-8). Thu = Nov 19, Fri = Nov 20, Sat = Nov 21.
 const pst = (local: string) => new Date(`${local}-08:00`);
@@ -81,5 +81,59 @@ describe('helpers', () => {
   it('adds days across DST changes', () => {
     expect(addDays('2027-03-13', 1)).toBe('2027-03-14');
     expect(addDays('2026-10-31', 2)).toBe('2026-11-02');
+  });
+});
+
+// Phase 2 badge checks (requested): all in Pacific time, whatever the visitor's zone.
+describe('open-status badge, Thursday boundaries', () => {
+  const thu = (hhmm: string) => pst(`2026-11-19T${hhmm}`);
+
+  it('9:59 AM: opens today at 10', () => {
+    expect(describeOpenStatus(getOpenStatus(thu('09:59')))).toEqual({ label: 'Opens today at 10 AM', detail: null, open: false });
+  });
+
+  it('10:00 AM: open until 4', () => {
+    expect(describeOpenStatus(getOpenStatus(thu('10:00')))).toEqual({ label: 'Open now', detail: 'until 4 PM', open: true });
+  });
+
+  it('3:59 PM: still open', () => {
+    expect(describeOpenStatus(getOpenStatus(thu('15:59')))).toEqual({ label: 'Open now', detail: 'until 4 PM', open: true });
+  });
+
+  it('4:00 PM: closed, opens Saturday', () => {
+    expect(describeOpenStatus(getOpenStatus(thu('16:00')))).toEqual({ label: 'Opens Saturday at 10 AM', detail: null, open: false });
+  });
+
+  it('a closure on an open day shows the reason and the next opening', () => {
+    const closures = [{ closed_on: '2026-11-19', reason: 'At the Wildflower Show' }];
+    expect(describeOpenStatus(getOpenStatus(thu('11:00'), closures))).toEqual({
+      label: 'Closed today',
+      detail: 'At the Wildflower Show · Opens Saturday at 10 AM',
+      open: false,
+    });
+  });
+
+  it('gives the same answer for a visitor whose computer is set to another time zone', () => {
+    const original = process.env.TZ;
+    try {
+      // Thursday 10:30 AM in Fremont is already 3:30 AM Friday in Tokyo.
+      process.env.TZ = 'Asia/Tokyo';
+      const now = thu('10:30');
+      expect(now.getDay()).toBe(5); // the visitor's own clock says Friday
+      expect(describeOpenStatus(getOpenStatus(now))).toEqual({ label: 'Open now', detail: 'until 4 PM', open: true });
+
+      // Thursday 9:30 AM in Fremont is 12:30 PM in New York: still not open.
+      process.env.TZ = 'America/New_York';
+      expect(getOpenStatus(thu('09:30')).kind).toBe('opens_later_today');
+    } finally {
+      process.env.TZ = original;
+    }
+  });
+});
+
+describe('formatDate', () => {
+  it('formats calendar dates without shifting the day', () => {
+    expect(formatDate('2026-04-25')).toBe('Saturday, April 25');
+    expect(formatDate('2026-04-25', 'short')).toBe('Sat, Apr 25');
   });
 });
