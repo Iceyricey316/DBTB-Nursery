@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Lora Variable", Georgia, serif;
+  --font-sans: "Raleway Variable", system-ui, sans-serif;
+  /* Color tokens are added once the earthy palette is approved. */
+}

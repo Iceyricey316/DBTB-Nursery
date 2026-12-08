@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+
+# React Router
+/.react-router/
+/build/
+
+# Vercel / Supabase local state
+.vercel
+supabase/.temp
+supabase/.branches
