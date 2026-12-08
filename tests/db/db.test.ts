@@ -26,9 +26,13 @@ const SUPABASE_STUBS = `
   create schema vault;
   create table vault.decrypted_secrets (name text, decrypted_secret text);
   create schema net;
-  create table net.calls (id serial, url text);
-  create function net.http_post(url text, body jsonb, headers jsonb) returns bigint
-    language sql as $$ insert into net.calls (url) values (url) returning id::bigint $$;
+  create table net.calls (id serial, url text, timeout_ms int);
+  -- Same parameters and defaults as pg_net's net.http_post.
+  create function net.http_post(
+    url text, body jsonb default '{}', params jsonb default '{}',
+    headers jsonb default '{"Content-Type": "application/json"}', timeout_milliseconds int default 5000
+  ) returns bigint
+    language sql as $$ insert into net.calls (url, timeout_ms) values (url, timeout_milliseconds) returning id::bigint $$;
 `;
 
 let db: PGlite;
@@ -376,5 +380,12 @@ describe('site rebuild trigger', () => {
 
     await db.query(`delete from public.plants where slug = 'test-plant'`);
     expect(await rebuildCalls()).toBe(start + 4);
+  });
+
+  it('calls the deploy hook with a 15 s timeout', async () => {
+    const { rows } = await db.query<{ timeout_ms: number }>(
+      'select timeout_ms from net.calls order by id desc limit 1',
+    );
+    expect(rows[0].timeout_ms).toBe(15000);
   });
 });
