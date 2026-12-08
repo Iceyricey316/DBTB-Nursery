@@ -3,8 +3,7 @@ import { business, fullAddress, mapsUrl } from '~/config/business';
 import { formatTime, weekdayName } from '~/lib/hours';
 
 // Layout shell: skip link, header with main nav, <main>, footer.
-// Structure and type only. Color tokens are applied after the palette is
-// approved (change #6), so nothing here sets a color.
+// Colors come from the sage/soil/cream tokens in app.css (ratios listed there).
 
 // Catalog, Visit, About and Contact pages arrive in Phase 2.
 const NAV = [
@@ -19,7 +18,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col font-sans text-base leading-relaxed">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-soil focus:text-cream"
       >
         Skip to main content
       </a>
@@ -34,7 +33,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
 function SiteHeader() {
   return (
-    <header className="border-b">
+    <header className="border-b bg-cream-deep">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <NavLink to="/" className="inline-flex min-h-11 items-center font-serif text-xl font-semibold">
           {business.name}
@@ -45,7 +44,7 @@ function SiteHeader() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  className="inline-flex min-h-11 items-center px-2 font-medium underline-offset-4 hover:underline aria-[current=page]:underline"
+                  className="inline-flex min-h-11 items-center px-2 font-medium text-sage-deep underline-offset-4 hover:text-sage-darker hover:underline aria-[current=page]:underline"
                 >
                   {item.label}
                 </NavLink>
@@ -60,14 +59,14 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t">
+    <footer className="border-t bg-cream-deep">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
         <section aria-labelledby="footer-visit">
           <h2 id="footer-visit" className="font-serif text-lg font-semibold">
             Visit
           </h2>
           <address className="mt-2 not-italic">
-            <a href={mapsUrl} className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+            <a href={mapsUrl} className="text-sage-deep underline underline-offset-4 hover:text-sage-darker" target="_blank" rel="noopener noreferrer">
               {fullAddress}
             </a>
           </address>
@@ -95,27 +94,27 @@ function SiteFooter() {
           </h2>
           <ul className="mt-2">
             <li>
-              <a href={`mailto:${business.email}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              <a href={`mailto:${business.email}`} className="inline-flex min-h-11 items-center text-sage-deep underline underline-offset-4 hover:text-sage-darker">
                 {business.email}
               </a>
             </li>
             <li>
-              <a href={`tel:${business.phone.e164}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              <a href={`tel:${business.phone.e164}`} className="inline-flex min-h-11 items-center text-sage-deep underline underline-offset-4 hover:text-sage-darker">
                 {business.phone.display}
               </a>
             </li>
             <li className="flex gap-4">
-              <a href={business.social.instagram} className="inline-flex min-h-11 items-center underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+              <a href={business.social.instagram} className="inline-flex min-h-11 items-center text-sage-deep underline underline-offset-4 hover:text-sage-darker" target="_blank" rel="noopener noreferrer">
                 Instagram
               </a>
-              <a href={business.social.facebook} className="inline-flex min-h-11 items-center underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+              <a href={business.social.facebook} className="inline-flex min-h-11 items-center text-sage-deep underline underline-offset-4 hover:text-sage-darker" target="_blank" rel="noopener noreferrer">
                 Facebook
               </a>
             </li>
           </ul>
         </section>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-sm sm:px-6">
+      <p className="mx-auto max-w-6xl px-4 pb-8 text-sm text-soil-muted sm:px-6">
         © {new Date().getFullYear()} {business.name}
       </p>
     </footer>

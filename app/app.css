@@ -3,5 +3,62 @@
 @theme {
   --font-serif: "Lora Variable", Georgia, serif;
   --font-sans: "Raleway Variable", system-ui, sans-serif;
-  /* Color tokens are added once the earthy palette is approved. */
+
+  /* Sage / soil / cream palette (approved on the palette branch preview).
+     WCAG 2.x contrast ratios, against cream unless noted:
+       soil        11.77  body text, headings
+       soil-muted   6.21  secondary text (5.44 on cream-deep)
+       sage-deep    6.40  links (5.61 on cream-deep); primary button bg with cream text
+       sage-darker  8.16  hover/focus (cream on it)
+       border-strong 3.65 form fields and other UI edges (needs 3:1)
+       sage         1.89  decorative only, never text on cream; soil on sage is 6.21
+       border-soft  1.44  decorative dividers only
+     Tailwind's built-in colors are removed so only these can be used. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-cream: #f7f2e6;
+  --color-cream-deep: #ece3d0;
+  --color-soil: #3a2e25;
+  --color-soil-muted: #66574a;
+  --color-sage: #a9b79a;
+  --color-sage-deep: #4a5d42;
+  --color-sage-darker: #3c4d35;
+  --color-border-soft: #d6cbb6;
+  --color-border-strong: #8c7b68;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-soil);
+    color-scheme: light;
+  }
+
+  /* Borders default to the soft divider color instead of currentColor. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border-soft);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sage-darker);
+    outline-offset: 2px;
+  }
+}
+
+/* Primary button: cream on sage-deep 6.40:1, hover sage-darker 8.16:1. */
+@utility btn-primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  background-color: var(--color-sage-deep);
+  color: var(--color-cream);
+  &:hover {
+    background-color: var(--color-sage-darker);
+  }
 }

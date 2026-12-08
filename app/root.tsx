@@ -47,7 +47,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           ? 'We couldn’t find that page. It may have moved, or the plant may no longer be listed.'
           : 'Please refresh the page. If it keeps happening, call or email us.'}
       </p>
-      <a href="/plants">Browse all plants</a>
+      <p className="mt-6">
+        <a href="/plants" className="btn-primary">
+          Browse all plants
+        </a>
+      </p>
     </SiteShell>
   );
 }
